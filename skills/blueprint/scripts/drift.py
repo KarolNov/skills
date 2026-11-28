@@ -377,10 +377,10 @@ def run_helper(entries, settings):
     except (OSError, subprocess.TimeoutExpired) as e:
         return None, f"the TypeScript helper failed ({e})"
     if out.returncode == HELPER_MISSING:
-        return None, "typescript not installed"
+        lines = [line.strip() for line in out.stderr.splitlines() if line.strip()]
+        return None, lines[-1] if lines else "typescript not installed"
     if out.returncode != 0:
-        last = (out.stderr.strip().splitlines() or ["no output"])[-1]
-        return None, f"the TypeScript helper failed ({last})"
+        return None, f"the TypeScript helper failed ({helper_error(out.stderr)})"
     try:
         found = json.loads(out.stdout)
     except ValueError:
@@ -391,6 +391,21 @@ def run_helper(entries, settings):
     for closure in found["closures"].values():
         closure["nodes"] = [n for n in closure["nodes"] if n["file"] in known]
     return found, None
+
+
+NODE_ERROR = re.compile(r"^(?:Uncaught )?[A-Z]\w*(?:Error|Exception)\b")
+NODE_BANNER = re.compile(r"^Node\.js v\d")
+
+
+def helper_error(stderr):
+    """The line of a failed helper's stderr that says what went wrong: the thrown error
+    (`TypeError: ...`), not the source excerpt above it or Node's version banner below."""
+    lines = [line.strip() for line in stderr.splitlines() if line.strip()]
+    for line in lines:
+        if NODE_ERROR.match(line):
+            return line
+    lines = [line for line in lines if not NODE_BANNER.match(line)]
+    return lines[-1] if lines else "no output"
 
 
 def notice(why):

@@ -298,7 +298,7 @@ Whether a file has side effects comes from the nearest `package.json` at or abov
 } } }
 ```
 
-Without Node or the repo's `typescript` (a CI checkout with no install, say), imports are followed by file: every reached file counts whole, side-effects rules don't apply, and the capability's confidence is low. External packages (`node_modules`) are leaves: only their name and locked version are recorded, never their source.
+Without Node or the repo's `typescript` (a CI checkout with no install, say), or with TypeScript 7 (its native package has no compiler API to resolve with), imports are followed by file: every reached file counts whole, side-effects rules don't apply, and the capability's confidence is low. External packages (`node_modules`) are leaves: only their name and locked version are recorded, never their source.
 
 ## `.blueprint/closure/<capability>.json`
 
@@ -325,7 +325,7 @@ It is plain JSON, written one entry per line (each file, symbol, external packag
 }
 ```
 
-- `mode` is `symbol` when the TypeScript helper (`drift_ts.mjs`, beside `drift.py`) resolved imports, `file` when it couldn't; then `why` says what was missing (`"typescript not installed"`, `"node not found"`), and the capability stays at low confidence until a stamp with the tooling present.
+- `mode` is `symbol` when the TypeScript helper (`drift_ts.mjs`, beside `drift.py`) resolved imports, `file` when it couldn't; then `why` says what was missing (`"typescript not installed"`, `"typescript 7.0.2 has no compiler API (TypeScript 7+)"`, since TypeScript 7's native package ships none, `"node not found"`), and the capability stays at low confidence until a stamp with the tooling present.
 - `files` holds every reached file with its shortest `distance` in import edges, the workspace packages the path enters (`via`, each discounted by its weight), its content hash, and `whole` when an import depends on all of it (side effects, a bare import, or `file` mode). A file that isn't `whole` is compared by its `symbols`.
 - `symbols` holds each reached top-level declaration with a hash of its text; a symbol's dependencies are its own entries, at their own distance.
 - `external` lists the external packages the closure imports; `locked` their versions from the repo-root lockfile (`package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml` or `yarn.lock`), `null` when unlocked, `"a, b"` when the lockfile holds several. A closure without `locked` (stamped by an older `drift.py`) gives no lockfile signal.

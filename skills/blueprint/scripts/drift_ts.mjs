@@ -7,7 +7,9 @@
 // stdout: {"typescript": "<version>", "closures": {"<name>": {
 //            "nodes": [{"file", "symbol" (null: the whole file), "distance", "via", "hash"?}],
 //            "external": ["<package>", ...]}}}
-// exit 3: typescript can't be loaded from the repo (drift.py then follows imports by file).
+// exit 3: typescript can't be loaded from the repo, or has no compiler API (TypeScript 7's
+//         native package exports only its version and an unstable IPC API); stderr's last
+//         line says which, and drift.py then follows imports by file.
 //
 // A node is what a capability's anchored files depend on, like an editor's "go to
 // definition": a top-level declaration (by symbol) or a whole file. Its distance counts
@@ -34,6 +36,14 @@ try {
   ts = createRequire(path.join(root, "package.json"))("typescript");
 } catch {
   process.stderr.write("typescript not installed\n");
+  process.exit(3);
+}
+// TypeScript 7 (the native compiler) ships no classic compiler API: `require("typescript")`
+// gives only `version`. Its `typescript/unstable/*` API is a client of the native binary
+// that loads whole tsconfig projects, with no resolution host to resolve per file as below.
+if (typeof ts.createProgram !== "function" || !ts.sys || !ts.ModuleResolutionKind) {
+  process.stderr.write(`typescript ${ts.version ?? "(unknown version)"} has no compiler API`
+                       + " (TypeScript 7+)\n");
   process.exit(3);
 }
 
