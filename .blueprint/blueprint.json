@@ -99,10 +99,10 @@
       "anchorsFiles": {
         "skills/blueprint-sync/SKILL.md": "b8a3e82157e9",
         "skills/blueprint/references/status.md": "7d6ca146666d",
-        "skills/blueprint/scripts/drift.py": "429f9747b5b9",
-        "skills/blueprint/scripts/drift_ts.mjs": "72401fdc8115"
+        "skills/blueprint/scripts/drift.py": "4e312d09b9ec",
+        "skills/blueprint/scripts/drift_ts.mjs": "503bba0bd430"
       },
-      "syncedCommit": "31f6edd9714561c753ffb4ee5a4fac0cfbce0e1a"
+      "syncedCommit": "41309e173d443a06c817d22e1cca84f6d57be990"
     },
     "blueprint/drift": {
       "ref": "https://app.notion.com/p/41c43cce21f2812da74ddeb8264d34a6",
@@ -522,8 +522,8 @@
         "skills/blueprint/references/visuals.md": "7450ec7d84b7",
         "skills/blueprint/scripts/backfill.py": "4fbb2c3a9f58",
         "skills/blueprint/scripts/coverage.py": "2b06f6437a04",
-        "skills/blueprint/scripts/drift.py": "429f9747b5b9",
-        "skills/blueprint/scripts/drift_ts.mjs": "72401fdc8115",
+        "skills/blueprint/scripts/drift.py": "4e312d09b9ec",
+        "skills/blueprint/scripts/drift_ts.mjs": "503bba0bd430",
         "skills/blueprint/scripts/graph.py": "93e191ac8c6f",
         "skills/blueprint/scripts/map_template.html": "13f988c7079b",
         "skills/blueprint/scripts/notion_normalize.py": "624e503e65c9",
