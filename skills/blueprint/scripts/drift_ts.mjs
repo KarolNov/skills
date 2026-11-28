@@ -7,7 +7,9 @@
 // stdout: {"typescript": "<version>", "closures": {"<name>": {
 //            "nodes": [{"file", "symbol" (null: the whole file), "distance", "via", "hash"?}],
 //            "external": ["<package>", ...]}}}
-// exit 3: typescript can't be loaded from the repo (drift.py then follows imports by file).
+// exit 3: typescript can't be loaded from the repo, or has no compiler API (TypeScript 7's
+//         native package exports only its version and an unstable IPC API); stderr's last
+//         line starting "typescript " says which, and drift.py then follows imports by file.
 //
 // A node is what a capability's anchored files depend on, like an editor's "go to
 // definition": a top-level declaration (by symbol) or a whole file. Its distance counts
@@ -32,8 +34,24 @@ const overrides = input.sideEffects ?? {};
 let ts;
 try {
   ts = createRequire(path.join(root, "package.json"))("typescript");
-} catch {
-  process.stderr.write("typescript not installed\n");
+} catch (e) {
+  process.stderr.write(e?.code === "MODULE_NOT_FOUND" ? "typescript not installed\n"
+    : `typescript can't be loaded (${e?.code ?? e?.name ?? "error"}: `
+      + `${String(e?.message ?? e).split("\n")[0]})\n`);
+  process.exit(3);
+}
+// TypeScript 7 (the native compiler) ships no classic compiler API: `require("typescript")`
+// gives only `version`. Its `typescript/unstable/*` API is a client of the native binary
+// that loads whole tsconfig projects, with no resolution host to resolve per file as below.
+const missingApi = [typeof ts?.createProgram !== "function" && "createProgram",
+                    !ts?.sys && "sys", !ts?.ModuleResolutionKind && "ModuleResolutionKind"]
+  .filter(Boolean);
+if (missingApi.length) {
+  const version = ts?.version ?? "(unknown version)";
+  const major = Number.parseInt(String(ts?.version), 10);
+  process.stderr.write(`typescript ${version} has no compiler API `
+                       + (major >= 7 ? "(TypeScript 7+)" : `(missing ${missingApi.join(", ")})`)
+                       + "\n");
   process.exit(3);
 }
 
