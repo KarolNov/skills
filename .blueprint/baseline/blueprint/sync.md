@@ -232,12 +232,16 @@ Each capability SHALL get a confidence of `high` (test results were given and im
 
 ### Requirement: Fallback without TypeScript tooling
 
-When Node or the repo's `typescript` package can't be found, check SHALL follow imports by file instead of by symbol, set confidence `low` for affected capabilities with a reason saying what was missing, print one notice line, and still exit by the same rule. It SHALL never install anything.
+When Node or the repo's `typescript` package can't be found, or the installed `typescript` has no compiler API (TypeScript 7+, whose native package ships none), check SHALL follow imports by file instead of by symbol, set confidence `low` for affected capabilities with a reason saying what was missing, print one notice line, and still exit by the same rule. It SHALL never install anything. When the TypeScript helper fails for another reason, the reason SHALL name the error it threw, not Node's version line.
 
 - **Scenario: CI without node_modules**
   - **GIVEN** a CI checkout with no installed dependencies
   - **WHEN** a file two imports away from an anchored file changes
   - **THEN** check scores it at file level, marks confidence low with "typescript not installed", and prints one notice
+- **Scenario: TypeScript 7**
+  - **GIVEN** a repo whose `typescript` is 7.0.2
+  - **WHEN** check runs on a TS capability
+  - **THEN** check scores it at file level, marks confidence low with "typescript 7.0.2 has no compiler API (TypeScript 7+)", and prints one notice
 
 ### Requirement: Sync reads the reasons
 
