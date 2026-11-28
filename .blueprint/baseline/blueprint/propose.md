@@ -6,7 +6,7 @@ Turns a solution the user already has in mind into an approved blueprint: a brie
 
 ### Requirement: Mode selection
 
-`/blueprint` SHALL go into propose mode when its arguments describe a change or are empty, into apply mode when the first word is `apply`, into map mode when the arguments are `map` alone or followed only by its options (`--out PATH`, `--json`), into coverage mode when the arguments are `coverage` alone, with a capability name, or with `suggest`, and into review mode only when the first word is `review` followed by a `.json` review file that exists. Any other text starting with "review", "map" or "coverage" SHALL be treated as a change description.
+`/blueprint` SHALL go into propose mode when its arguments describe a change or are empty, into apply mode when the first word is `apply`, into map mode when the arguments are `map` alone or followed only by its options (`--out PATH`, `--json`, `--no-drift`), into coverage mode when the arguments are `coverage` alone, with a capability name, or with `suggest`, and into review mode only when the first word is `review` followed by a `.json` review file that exists. Any other text starting with "review", "map" or "coverage" SHALL be treated as a change description.
 
 - **Scenario: Change described**
   - **WHEN** the user runs `/blueprint add SSO login`
