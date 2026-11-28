@@ -1364,8 +1364,32 @@ class Transitive(unittest.TestCase):
         self.assertEqual(self.closure(r, "web/login")["why"],
                          "the TypeScript helper failed (TypeError: fake compiler crashed)")
 
+    @NEEDS_NODE
+    def test_typescript_5_shim_names_the_missing_api(self):
+        shim = self.fake_typescript("module.exports = { version: '5.9.0', sys: {} };\n")
+        r = self.workspace(typescript=shim)
+        self.assertEqual(self.closure(r, "web/login")["why"],
+                         "typescript 5.9.0 has no compiler API "
+                         "(missing createProgram, ModuleResolutionKind)")
+
+    @NEEDS_NODE
+    def test_typescript_7_reason_survives_trailing_stderr(self):
+        ts7 = self.fake_typescript("process.on('exit', () => console.error('stray line'));\n"
+                                   "module.exports = { version: '7.0.2' };\n")
+        r = self.workspace(typescript=ts7)
+        self.assertEqual(self.closure(r, "web/login")["why"],
+                         "typescript 7.0.2 has no compiler API (TypeScript 7+)")
+
+    @NEEDS_NODE
+    def test_typescript_that_fails_to_load_says_so(self):
+        broken = self.fake_typescript("throw new SyntaxError('damaged install');\n")
+        r = self.workspace(typescript=broken)
+        self.assertEqual(self.closure(r, "web/login")["why"],
+                         "typescript can't be loaded (SyntaxError: damaged install)")
+
     def test_helper_error_line(self):
         sys.path.insert(0, str(DRIFT.parent))
+        self.addCleanup(sys.path.remove, str(DRIFT.parent))
         import drift
         stderr = ("file:///x/drift_ts.mjs:113\n    const bundler = ts.ModuleResolutionKind.Bundler;\n"
                   "                                            ^\n\n"
@@ -1374,6 +1398,12 @@ class Transitive(unittest.TestCase):
         self.assertEqual(drift.helper_error(stderr),
                          "TypeError: Cannot read properties of undefined (reading 'Bundler')")
         self.assertEqual(drift.helper_error("something odd\nNode.js v24.22.2\n"), "something odd")
+        self.assertEqual(drift.helper_error("x.mjs:3\nthrow new Error('boom');\n^\n\nError: boom\n"
+                                            "    at f (x.mjs:3:7)\n\nNode.js v24.22.2\n"),
+                         "Error: boom")
+        self.assertEqual(drift.helper_error("Error [ERR_REQUIRE_ESM]: require() of ES Module\n"
+                                            "    at f (x.mjs:3:7)\n"),
+                         "Error [ERR_REQUIRE_ESM]: require() of ES Module")
         self.assertEqual(drift.helper_error(""), "no output")
 
     def test_rename_moves_the_closure(self):

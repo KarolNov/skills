@@ -377,7 +377,8 @@ def run_helper(entries, settings):
     except (OSError, subprocess.TimeoutExpired) as e:
         return None, f"the TypeScript helper failed ({e})"
     if out.returncode == HELPER_MISSING:
-        lines = [line.strip() for line in out.stderr.splitlines() if line.strip()]
+        lines = [line.strip() for line in out.stderr.splitlines()
+                 if line.strip().startswith("typescript ")]
         return None, lines[-1] if lines else "typescript not installed"
     if out.returncode != 0:
         return None, f"the TypeScript helper failed ({helper_error(out.stderr)})"
@@ -393,7 +394,7 @@ def run_helper(entries, settings):
     return found, None
 
 
-NODE_ERROR = re.compile(r"^(?:Uncaught )?[A-Z]\w*(?:Error|Exception)\b")
+NODE_ERROR = re.compile(r"^(?:Uncaught )?(?:[A-Z]\w*)?(?:Error|Exception)\b")
 NODE_BANNER = re.compile(r"^Node\.js v\d")
 
 
