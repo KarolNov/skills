@@ -33,16 +33,16 @@
         "skills/blueprint/scripts/render_mermaid.py",
         "skills/blueprint/scripts/text_diagram.py"
       ],
-      "specVersion": "d54ff7e063b584d7",
+      "specVersion": "d0d3faf903d9c92d",
       "anchorsFiles": {
-        "skills/blueprint/SKILL.md": "83f63e06ec33",
+        "skills/blueprint/SKILL.md": "8a74bf286931",
         "skills/blueprint/references/formats.md": "9268ca532ca0",
         "skills/blueprint/references/propose.md": "cf21b736ad29",
         "skills/blueprint/references/visuals.md": "7450ec7d84b7",
         "skills/blueprint/scripts/render_mermaid.py": "73d486f4c4d1",
         "skills/blueprint/scripts/text_diagram.py": "f8194ac0e6f7"
       },
-      "syncedCommit": "fab5c188087e0059630b56fc178baccbc85fa89c"
+      "syncedCommit": "64996554a69815e906015fdf5af9d63cdeb71412"
     },
     "blueprint/apply": {
       "ref": "https://app.notion.com/p/41c43cce21f281bbb3fef91cff515a26",
